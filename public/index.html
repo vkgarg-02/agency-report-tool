@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Agency Report Tool</title>
+  </head>
+ <body>
+  <h1>Agency Report Tool</h1>
+
+  <label>Select Client:</label>
+  <select id="clientSelect">
+    <option value="">-- All Clients --</option>
+    <option value="1">ABC Agency Client</option>
+    <option value="2">XYZ Agency Client</option>
+  </select>
+
+  <br /><br />
+  <button onclick="generateReport()">Generate Report</button>
+
+  <pre id="output"></pre>
+
+<script>
+  async function generateReport() {
+    const clientId = document.getElementById("clientSelect").value;
+
+    let url = "/reports";
+    if (clientId) {
+      url += "?clientId=" + clientId;
+    }
+
+    const reports = await fetch(url).then(res => res.json());
+    let output = "";
+
+    for (let r of reports) {
+      output +=
+        "Month: " + r.month + "\n" +
+        "Visitors: " + r.visitors + "\n" +
+        "Conversions: " + r.conversions + "\n" +
+        "Summary: " + r.summary + "\n\n";
+
+      if (r.scopeItems.length > 0) {
+        output += "Scope Creep:\n";
+        r.scopeItems.forEach(s => {
+          output += "- " + s.description + " (" + s.effort_hours + " hrs)\n";
+        });
+        output += "\n";
+      }
+
+      output +=
+        "Billing:\n" +
+        "Base Fee: ₹" + r.billing.base_fee + "\n" +
+        "Extra Charges: ₹" + r.billing.extra_charges + "\n" +
+        "Total: ₹" + r.billing.total + "\n";
+
+      output += "\n-------------------------\n\n";
+    }
+
+    document.getElementById("output").innerText = output;
+  }
+</script>
+  </body>
+</html>
