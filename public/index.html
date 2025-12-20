@@ -1,61 +1,48 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <title>Agency Report Tool</title>
-  </head>
- <body>
-  <h1>Agency Report Tool</h1>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SmartAI Agency</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
 
-  <label>Select Client:</label>
-  <select id="clientSelect">
-    <option value="">-- All Clients --</option>
-    <option value="1">ABC Agency Client</option>
-    <option value="2">XYZ Agency Client</option>
-  </select>
+  <header class="navbar">
+    <h2>SmartAI</h2>
+    <a href="login.html">
+  <button class="btn-outline">Login</button>
+    </a>
 
-  <br /><br />
-  <button onclick="generateReport()">Generate Report</button>
+  </header>
 
-  <pre id="output"></pre>
+  <section class="hero">
+    <h1>Automate Your Business with AI</h1>
+    <p>We help businesses save time and increase revenue using smart AI tools.</p>
+    <a href="dashboard.html">
+      <button class="btn-primary">Get Started</button>
+    </a>
+  </section>
 
-<script>
-  async function generateReport() {
-    const clientId = document.getElementById("clientSelect").value;
+  <section class="features">
+    <div class="card">
+      <h3>AI Automation</h3>
+      <p>Automate repetitive tasks and workflows effortlessly.</p>
+    </div>
 
-    let url = "/reports";
-    if (clientId) {
-      url += "?clientId=" + clientId;
-    }
+    <div class="card">
+      <h3>Data Insights</h3>
+      <p>Make smarter decisions using AI-powered analytics.</p>
+    </div>
 
-    const reports = await fetch(url).then(res => res.json());
-    let output = "";
+    <div class="card">
+      <h3>Secure & Scalable</h3>
+      <p>Enterprise-grade security with scalable infrastructure.</p>
+    </div>
+  </section>
 
-    for (let r of reports) {
-      output +=
-        "Month: " + r.month + "\n" +
-        "Visitors: " + r.visitors + "\n" +
-        "Conversions: " + r.conversions + "\n" +
-        "Summary: " + r.summary + "\n\n";
+  <footer>
+    <p>© 2025 SmartAI. All rights reserved.</p>
+  </footer>
 
-      if (r.scopeItems.length > 0) {
-        output += "Scope Creep:\n";
-        r.scopeItems.forEach(s => {
-          output += "- " + s.description + " (" + s.effort_hours + " hrs)\n";
-        });
-        output += "\n";
-      }
-
-      output +=
-        "Billing:\n" +
-        "Base Fee: ₹" + r.billing.base_fee + "\n" +
-        "Extra Charges: ₹" + r.billing.extra_charges + "\n" +
-        "Total: ₹" + r.billing.total + "\n";
-
-      output += "\n-------------------------\n\n";
-    }
-
-    document.getElementById("output").innerText = output;
-  }
-</script>
-  </body>
+</body>
 </html>

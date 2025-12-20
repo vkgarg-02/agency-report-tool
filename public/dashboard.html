@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="dashboard">
+  <aside class="sidebar">
+    <h2>SmartAI</h2>
+    <ul>
+      <li>Overview</li>
+      <li>Automation</li>
+      <li>Analytics</li>
+      <li>Settings</li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <button onclick="logout()" style="float:right">Logout</button>
+
+     <script>
+       function logout() {
+        window.location.href = "index.html";
+        }
+     </script>
+
+    <h1>Dashboard</h1>
+
+    <div class="stats">
+      <div class="stat-card">Active Automations: 3</div>
+      <div class="stat-card">Tasks Today: 124</div>
+      <div class="stat-card">Revenue Saved: ₹12,500</div>
+    </div>
+  </main>
+</div>
+
+</body>
+</html>
