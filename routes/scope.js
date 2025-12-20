@@ -1,27 +1,23 @@
 const express = require("express");
 const router = express.Router();
-const db = require("../db/connection");
+const pg = require("../db/pgConnection");
 
-// get scope creep for a report
-router.get("/:reportId", (req, res) => {
+router.get("/:reportId", async (req, res) => {
   if (!req.session.userId) {
-    res.status(401).send("Not logged in");
-    return;
+    return res.status(401).send("Not logged in");
   }
 
-  const reportId = req.params.reportId;
+  try {
+    const result = await pg.query(
+      "SELECT * FROM scope_items WHERE report_id = $1",
+      [req.params.reportId]
+    );
 
-  db.query(
-    "SELECT * FROM scope_items WHERE report_id = ?",
-    [reportId],
-    (err, results) => {
-      if (err) {
-        res.status(500).send("Database error");
-        return;
-      }
-      res.json(results);
-    }
-  );
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Database error");
+  }
 });
 
 module.exports = router;

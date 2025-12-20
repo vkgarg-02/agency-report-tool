@@ -1,19 +1,15 @@
 const express = require("express");
 const router = express.Router();
-const db = require("../db/connection");
+const pg = require("../db/pgConnection");
 const generateSummary = require("../ai/summary");
 const generateReportPDF = require("../utils/pdfGenerator");
 
 /**
- * GET REPORTS (optionally filtered by clientId)
- * Example:
- *   /reports
- *   /reports?clientId=1
+ * GET REPORTS
  */
 router.get("/", async (req, res) => {
   if (!req.session.userId) {
-    res.status(401).send("Not logged in");
-    return;
+    return res.status(401).send("Not logged in");
   }
 
   const clientId = req.query.clientId;
@@ -22,137 +18,102 @@ router.get("/", async (req, res) => {
     SELECT r.*, c.monthly_fee, c.hourly_rate
     FROM reports r
     JOIN clients c ON r.client_id = c.id
+    WHERE c.user_id = $1
   `;
 
-  let params = [];
+  const params = [req.session.userId];
 
   if (clientId) {
-    sql += " WHERE r.client_id = ?";
+    sql += " AND r.client_id = $2";
     params.push(clientId);
   }
 
-  db.query(sql, params, async (err, results) => {
-    if (err) {
-      console.error(err);
-      res.status(500).send("Database error");
-      return;
+  try {
+    const result = await pg.query(sql, params);
+
+    for (const report of result.rows) {
+      report.summary = await generateSummary(report);
+
+      const scopeResult = await pg.query(
+        "SELECT * FROM scope_items WHERE report_id = $1",
+        [report.id]
+      );
+
+      let extraCost = 0;
+      scopeResult.rows.forEach(item => {
+        extraCost += item.effort_hours * report.hourly_rate;
+      });
+
+      report.scopeItems = scopeResult.rows;
+      report.billing = {
+        base_fee: report.monthly_fee,
+        extra_charges: extraCost,
+        total: report.monthly_fee + extraCost
+      };
     }
 
-    try {
-      for (let report of results) {
-        // 1. AI summary
-        report.summary = await generateSummary(report);
-
-        // 2. Scope creep items
-        const scopeItems = await new Promise((resolve, reject) => {
-          db.query(
-            "SELECT * FROM scope_items WHERE report_id = ?",
-            [report.id],
-            (err, items) => {
-              if (err) reject(err);
-              resolve(items);
-            }
-          );
-        });
-
-        // 3. Billing calculation
-        let extraCost = 0;
-        scopeItems.forEach(item => {
-          extraCost += item.effort_hours * report.hourly_rate;
-        });
-
-        report.scopeItems = scopeItems;
-        report.billing = {
-          base_fee: report.monthly_fee,
-          extra_charges: extraCost,
-          total: report.monthly_fee + extraCost
-        };
-      }
-
-      res.json(results);
-    } catch (error) {
-      console.error("PROCESSING ERROR:", error);
-      res.status(500).send("Processing error");
-    }
-  });
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Processing error");
+  }
 });
 
 /**
- * DOWNLOAD PDF FOR A SINGLE REPORT
- * Example:
- *   /reports/1/pdf
+ * DOWNLOAD REPORT PDF
  */
 router.get("/:id/pdf", async (req, res) => {
   if (!req.session.userId) {
-    res.status(401).send("Not logged in");
-    return;
+    return res.status(401).send("Not logged in");
   }
 
-  const reportId = req.params.id;
+  try {
+    const reportResult = await pg.query(
+      `SELECT r.*, c.monthly_fee, c.hourly_rate
+       FROM reports r
+       JOIN clients c ON r.client_id = c.id
+       WHERE r.id = $1`,
+      [req.params.id]
+    );
 
-  db.query(
-    `SELECT r.*, c.monthly_fee, c.hourly_rate
-     FROM reports r
-     JOIN clients c ON r.client_id = c.id
-     WHERE r.id = ?`,
-    [reportId],
-    async (err, results) => {
-      if (err || results.length === 0) {
-        res.status(404).send("Report not found");
-        return;
-      }
-
-      try {
-        const report = results[0];
-
-        // Scope creep items
-        const scopeItems = await new Promise((resolve, reject) => {
-          db.query(
-            "SELECT * FROM scope_items WHERE report_id = ?",
-            [report.id],
-            (err, items) => {
-              if (err) reject(err);
-              resolve(items);
-            }
-          );
-        });
-
-        // AI summary
-        report.summary = await generateSummary(report);
-
-        // Billing calculation
-        let extraCost = 0;
-        scopeItems.forEach(item => {
-          extraCost += item.effort_hours * report.hourly_rate;
-        });
-
-        report.scopeItems = scopeItems;
-        report.billing = {
-          base_fee: report.monthly_fee,
-          extra_charges: extraCost,
-          total: report.monthly_fee + extraCost
-        };
-
-        // Generate PDF
-        generateReportPDF(report, res);
-      } catch (error) {
-        console.error("PDF ERROR:", error);
-        res.status(500).send("PDF generation failed");
-      }
+    if (reportResult.rows.length === 0) {
+      return res.status(404).send("Report not found");
     }
-  );
+
+    const report = reportResult.rows[0];
+
+    const scopeResult = await pg.query(
+      "SELECT * FROM scope_items WHERE report_id = $1",
+      [report.id]
+    );
+
+    report.summary = await generateSummary(report);
+
+    let extraCost = 0;
+    scopeResult.rows.forEach(item => {
+      extraCost += item.effort_hours * report.hourly_rate;
+    });
+
+    report.scopeItems = scopeResult.rows;
+    report.billing = {
+      base_fee: report.monthly_fee,
+      extra_charges: extraCost,
+      total: report.monthly_fee + extraCost
+    };
+
+    generateReportPDF(report, res);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("PDF generation failed");
+  }
 });
+
 /**
- * SIMPLE AI SUMMARY (NO DB, NO LOGIN)
- * POST /api/reports/generate-summary
+ * AI SUMMARY ONLY
  */
 router.post("/generate-summary", async (req, res) => {
   try {
     const { clientName, metrics } = req.body;
-
-    if (!clientName || !metrics) {
-      return res.status(400).json({ error: "Missing input" });
-    }
 
     const fakeReport = {
       client_name: clientName,
@@ -160,34 +121,27 @@ router.post("/generate-summary", async (req, res) => {
     };
 
     const summary = await generateSummary(fakeReport);
-
     res.json({ summary });
-  } catch (error) {
-    console.error("AI SUMMARY ERROR:", error);
+  } catch (err) {
     res.status(500).json({ error: "AI generation failed" });
   }
 });
+
 /**
- * DOWNLOAD AI SUMMARY PDF (NO DB)
- * POST /api/reports/download-pdf
+ * DOWNLOAD AI SUMMARY PDF
  */
 router.post("/download-pdf", async (req, res) => {
   try {
     const { clientName, summary } = req.body;
 
-    if (!clientName || !summary) {
-      return res.status(400).send("Missing data");
-    }
-
     const report = {
       client_name: clientName,
-      summary: summary,
+      summary,
       generated_at: new Date().toDateString(),
     };
 
     generateReportPDF(report, res);
   } catch (err) {
-    console.error(err);
     res.status(500).send("PDF generation failed");
   }
 });

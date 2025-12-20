@@ -1,23 +1,66 @@
 const express = require("express");
 const router = express.Router();
-const db = require("../db/connection");
+const pg = require("../db/pgConnection");
+const bcrypt = require("bcrypt");
 
-router.post("/login", (req, res) => {
+// LOGIN
+router.post("/login", async (req, res) => {
   const { email, password } = req.body;
 
-  db.query(
-    "SELECT * FROM users WHERE email = ? AND password = ?",
-    [email, password],
-    (err, results) => {
-      if (err || results.length === 0) {
-        res.status(401).send("Invalid credentials");
-        return;
-      }
+  try {
+    const result = await pg.query(
+      "SELECT * FROM users WHERE email = $1",
+      [email]
+    );
 
-      req.session.userId = results[0].id;
-      res.send("Logged in");
+    if (result.rows.length === 0) {
+      return res.status(401).send("Invalid credentials");
     }
-  );
+
+    const user = result.rows[0];
+    const match = await bcrypt.compare(password, user.password_hash);
+
+    if (!match) {
+      return res.status(401).send("Invalid credentials");
+    }
+
+    req.session.userId = user.id;
+    req.session.plan = user.plan;
+
+    res.send("Logged in");
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Login failed");
+  }
+});
+
+// REGISTER
+router.post("/register", async (req, res) => {
+  const { email, password } = req.body;
+
+  try {
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    await pg.query(
+      "INSERT INTO users (email, password_hash, plan) VALUES ($1, $2, 'starter')",
+      [email, hashedPassword]
+    );
+
+    res.send("User registered");
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Registration failed");
+  }
+});
+// LOGOUT
+router.post("/logout", (req, res) => {
+  req.session.destroy(err => {
+    if (err) {
+      console.error(err);
+      return res.status(500).send("Logout failed");
+    }
+    res.send("Logged out");
+  });
 });
 
 module.exports = router;
