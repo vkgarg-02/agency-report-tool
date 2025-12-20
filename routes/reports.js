@@ -1,3 +1,6 @@
+console.log("Reports routes loaded");
+const auth = require("../middleware/auth");
+const planGate = require("../middleware/plan");
 const express = require("express");
 const router = express.Router();
 const pg = require("../db/pgConnection");
@@ -62,7 +65,7 @@ router.get("/", async (req, res) => {
 /**
  * DOWNLOAD REPORT PDF
  */
-router.get("/:id/pdf", async (req, res) => {
+router.get("/:id/pdf", auth , planGate("pro") , async (req, res) => {
   if (!req.session.userId) {
     return res.status(401).send("Not logged in");
   }

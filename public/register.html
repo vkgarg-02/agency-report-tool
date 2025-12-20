@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Create Account – SmartAI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      background: radial-gradient(circle at top left, #1b3b5f, #050b16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      padding: 2.5rem;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      margin-bottom: 0.5rem;
+      background: linear-gradient(90deg, #7aa2ff, #ffffff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p {
+      color: #cbd5e1;
+      margin-bottom: 2rem;
+      font-size: 0.9rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.9rem;
+      margin-bottom: 1rem;
+      border-radius: 10px;
+      border: none;
+      background: rgba(255,255,255,0.1);
+      color: white;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 0.9rem;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, #4f8cff, #5ce1ff);
+      color: #020617;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .error {
+      margin-top: 1rem;
+      color: #f87171;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .footer {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    .footer a {
+      color: #7aa2ff;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>Create Account</h1>
+    <p>Start using SmartAI in seconds</p>
+
+    <input type="email" id="email" placeholder="Email address" />
+   <div style="position: relative;">
+  <input type="password" id="password" placeholder="Password" />
+  <span onclick="togglePassword()"
+        style="position:absolute; right:14px; top:12px; cursor:pointer; color:#94a3b8;">
+    👁️
+  </span>
+</div>
+
+
+    <button onclick="register()">Create Account</button>
+
+    <div class="error" id="error">Registration failed</div>
+
+    <div class="footer">
+      Already have an account?
+      <a href="/login.html">Login</a>
+    </div>
+  </div>
+
+  <script>
+    async function register() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const errorBox = document.getElementById("error");
+
+      errorBox.style.display = "none";
+
+      try {
+        const res = await fetch("/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+
+       if (res.status === 409) {
+  errorBox.innerText = "Email already registered";
+  errorBox.style.display = "block";
+  return;
+}
+
+if (!res.ok) throw new Error();
+
+
+        window.location.href = "/login.html";
+      } catch {
+        errorBox.style.display = "block";
+      }
+    }
+    function togglePassword() {
+  const input = document.getElementById("password");
+  input.type = input.type === "password" ? "text" : "password";
+}
+
+  </script>
+
+</body>
+</html>

@@ -179,6 +179,24 @@
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
+    .logout-btn {
+  position: absolute;
+  top: 40px;
+  right: 40px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.logout-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 20px rgba(99,102,241,0.35);
+}
+
   </style>
 </head>
 
@@ -190,6 +208,7 @@
   <div class="header">
     <div class="title">SmartAI Intelligence</div>
     <div class="subtitle">Futuristic AI-powered performance analytics</div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
   </div>
 
   <!-- INPUT PANEL -->
@@ -306,6 +325,10 @@ const metricsEl = document.getElementById("metrics");
 const outputEl = document.getElementById("output");
 const generateBtn = document.getElementById("generateBtn");
 const pdfBtnEl = document.getElementById("pdfBtn");
+async function logout() {
+  await fetch("/auth/logout", { method: "POST" });
+  window.location.href = "/login.html";
+}
 </script>
 
 </body>

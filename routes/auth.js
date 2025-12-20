@@ -48,9 +48,15 @@ router.post("/register", async (req, res) => {
 
     res.send("User registered");
   } catch (err) {
-    console.error(err);
-    res.status(500).send("Registration failed");
+  console.error(err);
+
+  if (err.code === "23505") {
+    // PostgreSQL unique violation
+    return res.status(409).send("Email already registered");
   }
+
+  res.status(500).send("Registration failed");
+}
 });
 // LOGOUT
 router.post("/logout", (req, res) => {
