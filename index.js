@@ -18,7 +18,7 @@ const clientRoutes = require("./routes/clients");
 const reportRoutes = require("./routes/reports");
 
 app.use("/clients", clientRoutes);
-app.use("/reports", reportRoutes);
+app.use("/api/reports", reportRoutes);
 const authRoutes = require("./routes/auth");
 app.use("/auth", authRoutes);
 const scopeRoutes = require("./routes/scope");

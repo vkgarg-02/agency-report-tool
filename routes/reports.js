@@ -142,5 +142,30 @@ router.get("/:id/pdf", async (req, res) => {
     }
   );
 });
+/**
+ * SIMPLE AI SUMMARY (NO DB, NO LOGIN)
+ * POST /api/reports/generate-summary
+ */
+router.post("/generate-summary", async (req, res) => {
+  try {
+    const { clientName, metrics } = req.body;
+
+    if (!clientName || !metrics) {
+      return res.status(400).json({ error: "Missing input" });
+    }
+
+    const fakeReport = {
+      client_name: clientName,
+      performance_summary: metrics,
+    };
+
+    const summary = await generateSummary(fakeReport);
+
+    res.json({ summary });
+  } catch (error) {
+    console.error("AI SUMMARY ERROR:", error);
+    res.status(500).json({ error: "AI generation failed" });
+  }
+});
 
 module.exports = router;

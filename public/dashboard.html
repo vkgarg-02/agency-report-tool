@@ -18,22 +18,33 @@
   </aside>
 
   <main class="main">
-    <button onclick="logout()" style="float:right">Logout</button>
+  <h1>AI Report Generator</h1>
 
-     <script>
-       function logout() {
-        window.location.href = "index.html";
-        }
-     </script>
+  <input id="clientName" placeholder="Client Name" />
+  <textarea id="metrics" placeholder="Enter campaign metrics"></textarea>
 
-    <h1>Dashboard</h1>
+  <button onclick="generateReport()">Generate AI Report</button>
 
-    <div class="stats">
-      <div class="stat-card">Active Automations: 3</div>
-      <div class="stat-card">Tasks Today: 124</div>
-      <div class="stat-card">Revenue Saved: ₹12,500</div>
-    </div>
-  </main>
+  <h3>Generated Summary:</h3>
+  <div id="output" class="output-box"></div>
+</main>
+<script>
+async function generateReport() {
+  const clientName = document.getElementById("clientName").value;
+  const metrics = document.getElementById("metrics").value;
+
+  document.getElementById("output").innerText = "Generating...";
+
+  const res = await fetch("/api/reports/generate-summary", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ clientName, metrics }),
+  });
+
+  const data = await res.json();
+  document.getElementById("output").innerText = data.summary;
+}
+</script>
 </div>
 
 </body>
