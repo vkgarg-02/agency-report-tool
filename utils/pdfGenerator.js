@@ -1,42 +1,43 @@
 const PDFDocument = require("pdfkit");
 
-function generateReportPDF(report, res) {
-  const doc = new PDFDocument();
+module.exports = function generateReportPDF(report, res) {
+  const doc = new PDFDocument({ margin: 50 });
 
+  // Set headers so browser knows it's a PDF
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader(
     "Content-Disposition",
-    `attachment; filename=report-${report.id}.pdf`
+    `attachment; filename=AI_Report.pdf`
   );
 
+  // Pipe PDF stream to response
   doc.pipe(res);
 
-  doc.fontSize(18).text("Agency Performance Report", { underline: true });
-  doc.moveDown();
+  // Title
+  doc
+    .fontSize(20)
+    .text("AI Generated Report", { align: "center" })
+    .moveDown();
 
-  doc.fontSize(12).text(`Month: ${report.month}`);
-  doc.text(`Visitors: ${report.visitors}`);
-  doc.text(`Conversions: ${report.conversions}`);
-  doc.moveDown();
+  // Meta
+  doc
+    .fontSize(12)
+    .text(`Client: ${report.client_name || "Client"}`)
+    .text(`Generated On: ${report.generated_at || new Date().toDateString()}`)
+    .moveDown();
 
-  doc.text("AI Summary:");
-  doc.text(report.summary);
-  doc.moveDown();
+  // Summary
+  doc
+    .fontSize(14)
+    .text("Summary", { underline: true })
+    .moveDown(0.5);
 
-  if (report.scopeItems.length > 0) {
-    doc.text("Scope Creep:");
-    report.scopeItems.forEach(s => {
-      doc.text(`- ${s.description} (${s.effort_hours} hrs)`);
+  doc
+    .fontSize(11)
+    .text(report.summary || "No summary available.", {
+      align: "left",
     });
-    doc.moveDown();
-  }
 
-  doc.text("Billing:");
-  doc.text(`Base Fee: ₹${report.billing.base_fee}`);
-  doc.text(`Extra Charges: ₹${report.billing.extra_charges}`);
-  doc.text(`Total: ₹${report.billing.total}`);
-
+  // Finalize PDF
   doc.end();
-}
-
-module.exports = generateReportPDF;
+};

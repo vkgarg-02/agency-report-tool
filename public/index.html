@@ -1,48 +1,731 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>SmartAI Agency</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <title>SmartAI • Performance Intelligence</title>
+
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-main: #0b1220;
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --text-primary: #e5e7eb;
+      --text-secondary: #94a3b8;
+      --accent-gradient: linear-gradient(135deg, #7dd3fc, #c7d2fe);
+      --cta-gradient: linear-gradient(135deg, #6366f1, #22d3ee);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(600px 600px at 20% 20%, rgba(34,211,238,0.18), transparent 60%),
+        radial-gradient(700px 700px at 80% 30%, rgba(99,102,241,0.18), transparent 65%),
+        radial-gradient(800px 800px at 50% 80%, rgba(56,189,248,0.12), transparent 60%),
+        var(--bg-main);
+      color: var(--text-primary);
+    }
+
+    /* ---------- NAVBAR ---------- */
+    .navbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 24px 60px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 20px;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+    }
+
+    .nav-links a,
+    .login-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .login-link:hover {
+      color: var(--text-primary);
+    }
+
+    /* ---------- HERO SECTION ---------- */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 140px 60px 60px;
+    }
+
+    .hero-content {
+      max-width: 1300px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      animation: fadeUp 1s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 1000px) {
+      .hero-content {
+        grid-template-columns: 1fr;
+        gap: 60px;
+      }
+      .hero {
+        padding: 120px 40px 60px;
+      }
+    }
+
+    /* ---------- LEFT ---------- */
+    .hero h1 {
+      font-size: 52px;
+      line-height: 1.1;
+      font-weight: 800;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 24px;
+    }
+
+    .hero p {
+      font-size: 17px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin-bottom: 40px;
+    }
+
+    .cta-group {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 16px 32px;
+      border-radius: 16px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      background: var(--cta-gradient);
+      color: white;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    button.secondary {
+      background: transparent;
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 50px rgba(34,211,238,0.45);
+    }
+
+    button::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.35), transparent);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    button:hover::after {
+      opacity: 1;
+    }
+
+    /* ---------- RIGHT: DASHBOARD PREVIEW ---------- */
+    .preview-wrapper {
+      perspective: 1200px;
+    }
+
+    .preview-card {
+      transform: rotateY(-12deg) rotateX(4deg);
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+    }
+
+    .preview-header {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22d3ee;
+      opacity: 0.7;
+    }
+
+    .chart {
+      height: 120px;
+      background: linear-gradient(135deg, rgba(99,102,241,0.4), rgba(34,211,238,0.4));
+      border-radius: 14px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255,255,255,0.25) 0px,
+        rgba(255,255,255,0.25) 2px,
+        transparent 2px,
+        transparent 18px
+      );
+      opacity: 0.15;
+    }
+
+    .metric {
+      margin-bottom: 14px;
+    }
+
+    .metric span {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .bar {
+      margin-top: 6px;
+      height: 8px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.12);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 70%;
+      background: var(--cta-gradient);
+      border-radius: 10px;
+    }
+    /* ---------- FEATURES SECTION ---------- */
+.features {
+  padding: 120px 60px;
+}
+
+.features-inner {
+  max-width: 1200px;
+  margin: auto;
+  text-align: center;
+}
+
+.features-title {
+  font-size: 38px;
+  font-weight: 800;
+  margin-bottom: 18px;
+  background: linear-gradient(135deg, #7dd3fc, #c7d2fe);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.features-subtitle {
+  color: #94a3b8;
+  font-size: 16px;
+  max-width: 620px;
+  margin: 0 auto 60px;
+  line-height: 1.7;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+}
+
+@media (max-width: 900px) {
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.feature-card {
+  background: rgba(255,255,255,0.07);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 22px;
+  padding: 40px 30px;
+  box-shadow: 0 30px 70px rgba(0,0,0,0.5);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 40px 90px rgba(99,102,241,0.35);
+}
+
+.feature-card .icon {
+  font-size: 34px;
+  margin-bottom: 20px;
+}
+
+.feature-card h3 {
+  font-size: 20px;
+  margin-bottom: 14px;
+}
+
+.feature-card p {
+  font-size: 14px;
+  color: #cbd5f5;
+  line-height: 1.7;
+}
+/* ---------- DASHBOARD FLOAT ANIMATION ---------- */
+.preview-wrapper {
+  animation: float 8s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%   { transform: translateY(0px); }
+  50%  { transform: translateY(-14px); }
+  100% { transform: translateY(0px); }
+}
+/* ---------- PRICING SECTION ---------- */
+.pricing {
+  padding: 120px 60px;
+}
+
+.pricing-inner {
+  max-width: 1200px;
+  margin: auto;
+  text-align: center;
+}
+
+.pricing-title {
+  font-size: 40px;
+  font-weight: 800;
+  margin-bottom: 18px;
+  background: linear-gradient(135deg, #7dd3fc, #c7d2fe);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.pricing-subtitle {
+  color: #94a3b8;
+  font-size: 16px;
+  max-width: 620px;
+  margin: 0 auto 70px;
+  line-height: 1.7;
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+}
+
+@media (max-width: 900px) {
+  .pricing-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pricing-card {
+  background: rgba(255,255,255,0.07);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 24px;
+  padding: 45px 35px;
+  box-shadow: 0 30px 70px rgba(0,0,0,0.55);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+}
+
+.pricing-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 40px 90px rgba(99,102,241,0.4);
+}
+
+.pricing-card h3 {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.price {
+  font-size: 36px;
+  font-weight: 700;
+  margin: 20px 0;
+}
+
+.price span {
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.pricing-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 30px 0;
+  text-align: left;
+}
+
+.pricing-card ul li {
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.pricing-card button {
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  font-weight: 600;
+}
+
+.pricing-card.featured {
+  transform: scale(1.05);
+  border: 1px solid rgba(99,102,241,0.7);
+  box-shadow: 0 50px 120px rgba(99,102,241,0.5);
+}
+
+.badge {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #6366f1, #22d3ee);
+  color: white;
+  padding: 6px 14px;
+  font-size: 12px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+/* ---------- FOOTER ---------- */
+.footer {
+  padding: 80px 60px 40px;
+  border-top: 1px solid rgba(255,255,255,0.12);
+}
+
+.footer-inner {
+  max-width: 1200px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px;
+}
+
+@media (max-width: 900px) {
+  .footer-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+.footer-logo {
+  font-size: 22px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #7dd3fc, #c7d2fe);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 12px;
+}
+
+.footer-text {
+  font-size: 14px;
+  color: #94a3b8;
+  line-height: 1.6;
+}
+
+.footer-col h4 {
+  font-size: 14px;
+  margin-bottom: 14px;
+  color: #e5e7eb;
+}
+
+.footer-col a {
+  display: block;
+  font-size: 14px;
+  color: #94a3b8;
+  text-decoration: none;
+  margin-bottom: 10px;
+  transition: color 0.2s ease;
+}
+
+.footer-col a:hover {
+  color: #e5e7eb;
+}
+
+.footer-bottom {
+  margin-top: 50px;
+  text-align: center;
+  font-size: 13px;
+  color: #64748b;
+}
+  </style>
 </head>
+<script>
+  const card = document.querySelector('.preview-card');
+
+  if (window.innerWidth > 900 && card) {
+    document.addEventListener('mousemove', (e) => {
+      const x = (window.innerWidth / 2 - e.clientX) / 40;
+      const y = (window.innerHeight / 2 - e.clientY) / 40;
+
+      card.style.transform = `
+        rotateY(${x}deg)
+        rotateX(${-y}deg)
+      `;
+    });
+
+    document.addEventListener('mouseleave', () => {
+      card.style.transform = 'rotateY(-12deg) rotateX(4deg)';
+    });
+  }
+</script>
+
 <body>
 
-  <header class="navbar">
-    <h2>SmartAI</h2>
-    <a href="login.html">
-  <button class="btn-outline">Login</button>
-    </a>
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="logo">SmartAI</div>
 
-  </header>
+  <div class="nav-links">
+    <a href="#">Features</a>
+    <a href="#">How it Works</a>
+    <a href="#">Pricing</a>
+  </div>
 
-  <section class="hero">
-    <h1>Automate Your Business with AI</h1>
-    <p>We help businesses save time and increase revenue using smart AI tools.</p>
-    <a href="dashboard.html">
-      <button class="btn-primary">Get Started</button>
-    </a>
-  </section>
+  <a href="login.html" class="login-link">Login</a>
+</nav>
 
-  <section class="features">
-    <div class="card">
-      <h3>AI Automation</h3>
-      <p>Automate repetitive tasks and workflows effortlessly.</p>
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+
+    <!-- LEFT -->
+    <div>
+      <h1>
+        AI That Turns<br>
+        Data Into Decisions
+      </h1>
+
+      <p>
+        SmartAI transforms raw marketing metrics into executive-grade insights,
+        strategic recommendations, and visual performance intelligence —
+        in seconds.
+      </p>
+
+      <div class="cta-group">
+        <a href="login.html"><button>Get Started</button></a>
+        <a href="login.html"><button class="secondary">View Demo</button></a>
+      </div>
     </div>
 
-    <div class="card">
-      <h3>Data Insights</h3>
-      <p>Make smarter decisions using AI-powered analytics.</p>
+    <!-- RIGHT -->
+    <div class="preview-wrapper">
+      <div class="preview-card">
+        <div class="preview-header">
+          <div class="dot"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+        </div>
+
+        <div class="chart"></div>
+
+        <div class="metric">
+          <span>CTR Performance</span>
+          <div class="bar"><div class="bar-fill" style="width:78%"></div></div>
+        </div>
+
+        <div class="metric">
+          <span>Lead Quality</span>
+          <div class="bar"><div class="bar-fill" style="width:64%"></div></div>
+        </div>
+
+        <div class="metric">
+          <span>ROAS Efficiency</span>
+          <div class="bar"><div class="bar-fill" style="width:82%"></div></div>
+        </div>
+      </div>
     </div>
 
-    <div class="card">
-      <h3>Secure & Scalable</h3>
-      <p>Enterprise-grade security with scalable infrastructure.</p>
+  </div>
+</section>
+<!-- FEATURES SECTION -->
+<section class="features">
+  <div class="features-inner">
+
+    <h2 class="features-title">
+      Built for Modern, Data-Driven Teams
+    </h2>
+    <p class="features-subtitle">
+      Everything you need to turn raw metrics into strategic intelligence —
+      without spreadsheets or manual analysis.
+    </p>
+
+    <div class="features-grid">
+
+      <!-- Feature 1 -->
+      <div class="feature-card">
+        <div class="icon">🧠</div>
+        <h3>AI-Powered Insights</h3>
+        <p>
+          Automatically analyze CTR, ROAS, leads, and spend to surface
+          meaningful insights and performance gaps — instantly.
+        </p>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="feature-card">
+        <div class="icon">📊</div>
+        <h3>Visual Performance Intelligence</h3>
+        <p>
+          Beautiful charts and performance indicators help clients
+          understand results at a glance — no data expertise required.
+        </p>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="feature-card">
+        <div class="icon">📄</div>
+        <h3>Client-Ready Reports</h3>
+        <p>
+          Export premium PDF reports with AI-generated summaries
+          that look polished, professional, and presentation-ready.
+        </p>
+      </div>
+
     </div>
-  </section>
+  </div>
+</section>
+<!-- PRICING SECTION -->
+<section class="pricing">
+  <div class="pricing-inner">
 
-  <footer>
-    <p>© 2025 SmartAI. All rights reserved.</p>
-  </footer>
+    <h2 class="pricing-title">Simple, Transparent Pricing</h2>
+    <p class="pricing-subtitle">
+      Built for global teams and agencies. Cancel anytime.
+    </p>
 
+    <div class="pricing-grid">
+
+      <div class="pricing-card">
+        <h3>Starter</h3>
+        <p class="price">$9<span>/month</span></p>
+        <ul>
+          <li>✔ AI Summary Reports</li>
+          <li>✔ Basic Visual Charts</li>
+          <li>✔ PDF Export</li>
+          <li>✖ Advanced Insights</li>
+        </ul>
+        <button class="secondary">Get Started</button>
+      </div>
+
+      <div class="pricing-card featured">
+        <div class="badge">Most Popular</div>
+        <h3>Pro</h3>
+        <p class="price">$39<span>/month</span></p>
+        <ul>
+          <li>✔ Advanced AI Analysis</li>
+          <li>✔ Interactive Dashboards</li>
+          <li>✔ Unlimited PDF Reports</li>
+          <li>✔ Priority Processing</li>
+        </ul>
+        <button>Start Free Trial</button>
+      </div>
+
+      <div class="pricing-card">
+        <h3>Agency</h3>
+        <p class="price">$99+<span>/month</span></p>
+        <ul>
+          <li>✔ Multi-Client Reports</li>
+          <li>✔ White-Label PDFs</li>
+          <li>✔ Team Access</li>
+          <li>✔ Dedicated Support</li>
+        </ul>
+        <button class="secondary">Contact Sales</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+
+    <!-- Brand -->
+    <div class="footer-col">
+      <h3 class="footer-logo">SmartAI</h3>
+      <p class="footer-text">
+        AI-powered performance intelligence for modern teams and agencies.
+        Built to turn data into decisions.
+      </p>
+    </div>
+
+    <!-- Product -->
+    <div class="footer-col">
+      <h4>Product</h4>
+      <a href="#">Features</a>
+      <a href="#">Pricing</a>
+      <a href="#">How it Works</a>
+      <a href="#">Demo</a>
+    </div>
+
+    <!-- Company -->
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+      <a href="#">Careers</a>
+    </div>
+
+    <!-- Trust -->
+    <div class="footer-col">
+      <h4>Trust</h4>
+    <a href="/terms.html">Terms of Service</a>
+<a href="/privacy.html">Privacy Policy</a>
+
+      <a href="#">Security</a>
+    </div>
+
+  </div>
+
+  <div class="footer-bottom">
+    © 2025 SmartAI. All rights reserved.
+  </div>
+</footer>
 </body>
 </html>

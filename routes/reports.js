@@ -167,5 +167,29 @@ router.post("/generate-summary", async (req, res) => {
     res.status(500).json({ error: "AI generation failed" });
   }
 });
+/**
+ * DOWNLOAD AI SUMMARY PDF (NO DB)
+ * POST /api/reports/download-pdf
+ */
+router.post("/download-pdf", async (req, res) => {
+  try {
+    const { clientName, summary } = req.body;
+
+    if (!clientName || !summary) {
+      return res.status(400).send("Missing data");
+    }
+
+    const report = {
+      client_name: clientName,
+      summary: summary,
+      generated_at: new Date().toDateString(),
+    };
+
+    generateReportPDF(report, res);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("PDF generation failed");
+  }
+});
 
 module.exports = router;

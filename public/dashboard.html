@@ -1,51 +1,312 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Dashboard</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <title>SmartAI • Intelligence Dashboard</title>
+
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* ---------- ROOT THEME ---------- */
+    :root {
+      --bg-main: #0b1220;
+      --bg-secondary: #0f172a;
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --text-primary: #e5e7eb;
+      --text-secondary: #94a3b8;
+      --accent-1: #6366f1;
+      --accent-2: #22d3ee;
+      --accent-gradient: linear-gradient(135deg, #6366f1, #22d3ee);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #1e293b 0%, transparent 60%),
+        radial-gradient(1000px 500px at 90% 10%, #020617 0%, transparent 55%),
+        var(--bg-main);
+      color: var(--text-primary);
+      padding: 40px;
+    }
+
+    /* ---------- LAYOUT ---------- */
+    .app {
+      max-width: 1300px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 32px;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ---------- GLASS CARD ---------- */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ---------- HEADER ---------- */
+    .header {
+      grid-column: 1 / -1;
+      margin-bottom: 10px;
+    }
+
+    .title {
+      font-size: 34px;
+      font-weight: 700;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+
+    /* ---------- INPUTS ---------- */
+    label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+      padding: 14px 14px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    textarea {
+      resize: none;
+      height: 140px;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: #64748b;
+    }
+
+    /* ---------- BUTTONS ---------- */
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      padding: 13px 20px;
+      border-radius: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: white;
+      background: var(--accent-gradient);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 35px rgba(99, 102, 241, 0.45);
+    }
+
+    button.secondary {
+      background: transparent;
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    /* ---------- OUTPUT ---------- */
+    .output {
+      white-space: pre-wrap;
+      line-height: 1.75;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    /* ---------- CHART ---------- */
+    .chart-wrapper {
+      margin-top: 32px;
+    }
+
+    /* ---------- SPINNER ---------- */
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 4px solid rgba(255,255,255,0.15);
+      border-top: 4px solid #22d3ee;
+      animation: spin 1s linear infinite;
+      margin: 40px auto;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
 </head>
+
 <body>
 
-<div class="dashboard">
-  <aside class="sidebar">
-    <h2>SmartAI</h2>
-    <ul>
-      <li>Overview</li>
-      <li>Automation</li>
-      <li>Analytics</li>
-      <li>Settings</li>
-    </ul>
-  </aside>
+<div class="app">
 
-  <main class="main">
-  <h1>AI Report Generator</h1>
+  <!-- HEADER -->
+  <div class="header">
+    <div class="title">SmartAI Intelligence</div>
+    <div class="subtitle">Futuristic AI-powered performance analytics</div>
+  </div>
 
-  <input id="clientName" placeholder="Client Name" />
-  <textarea id="metrics" placeholder="Enter campaign metrics"></textarea>
+  <!-- INPUT PANEL -->
+  <div class="glass">
+    <label>Client Name</label>
+    <input id="clientName" placeholder="ABC Corp" />
 
-  <button onclick="generateReport()">Generate AI Report</button>
+    <label>Campaign Metrics</label>
+    <textarea id="metrics" placeholder="CTR: 3.4%
+Leads: 120
+ROAS: 4.2
+Spend: ₹80,000"></textarea>
 
-  <h3>Generated Summary:</h3>
-  <div id="output" class="output-box"></div>
-</main>
+    <div class="actions">
+      <button id="generateBtn" onclick="generateReport()">Generate Analysis</button>
+      <button id="pdfBtn" class="secondary" onclick="downloadPDF()" disabled>Export PDF</button>
+    </div>
+  </div>
+
+  <!-- OUTPUT PANEL -->
+  <div class="glass">
+    <div id="output" class="output">
+      Enter campaign data to generate AI intelligence…
+    </div>
+  </div>
+
+  <!-- CHART -->
+  <div class="glass chart-wrapper" style="grid-column: 1 / -1;">
+    <canvas id="chart" height="120"></canvas>
+  </div>
+
+</div>
+
 <script>
-async function generateReport() {
-  const clientName = document.getElementById("clientName").value;
-  const metrics = document.getElementById("metrics").value;
+let chart;
 
-  document.getElementById("output").innerText = "Generating...";
+async function generateReport() {
+  const clientName = clientNameEl.value;
+  const metrics = metricsEl.value;
+
+  if (!clientName || !metrics) {
+    alert("Please fill in all fields");
+    return;
+  }
+
+  generateBtn.disabled = true;
+  pdfBtnEl.disabled = true;
+  outputEl.innerHTML = '<div class="spinner"></div>';
 
   const res = await fetch("/api/reports/generate-summary", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ clientName, metrics }),
+    body: JSON.stringify({ clientName, metrics })
   });
 
   const data = await res.json();
-  document.getElementById("output").innerText = data.summary;
+  outputEl.innerText = data.summary;
+
+  generateBtn.disabled = false;
+  pdfBtnEl.disabled = false;
+
+  renderChart(metrics);
 }
+
+function renderChart(metrics) {
+  const ctr = metrics.match(/CTR[:\s]+([\d.]+)/i)?.[1] || 0;
+  const leads = metrics.match(/Leads[:\s]+(\d+)/i)?.[1] || 0;
+  const roas = metrics.match(/ROAS[:\s]+([\d.]+)/i)?.[1] || 0;
+
+  if (chart) chart.destroy();
+
+  chart = new Chart(document.getElementById("chart"), {
+    type: "line",
+    data: {
+      labels: ["CTR", "Leads", "ROAS"],
+      datasets: [{
+        data: [ctr, leads, roas],
+        borderColor: "#22d3ee",
+        backgroundColor: "rgba(34,211,238,0.25)",
+        fill: true,
+        tension: 0.45
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: "#94a3b8" } },
+        y: { ticks: { color: "#94a3b8" } }
+      }
+    }
+  });
+}
+
+async function downloadPDF() {
+  const res = await fetch("/api/reports/download-pdf", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      clientName: clientNameEl.value,
+      summary: outputEl.innerText
+    })
+  });
+
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "AI_Report.pdf";
+  a.click();
+}
+
+const clientNameEl = document.getElementById("clientName");
+const metricsEl = document.getElementById("metrics");
+const outputEl = document.getElementById("output");
+const generateBtn = document.getElementById("generateBtn");
+const pdfBtnEl = document.getElementById("pdfBtn");
 </script>
-</div>
 
 </body>
 </html>
