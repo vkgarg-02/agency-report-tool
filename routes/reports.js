@@ -1,14 +1,17 @@
 console.log("Reports routes loaded");
-const auth = require("../middleware/auth");
-const planGate = require("../middleware/plan");
+
 const express = require("express");
 const router = express.Router();
+
+const auth = require("../middleware/auth");
+const planGate = require("../middleware/plan");
 const pg = require("../db/pgConnection");
+
 const generateSummary = require("../ai/summary");
 const generateReportPDF = require("../utils/pdfGenerator");
 
 /**
- * GET REPORTS
+ * GET REPORTS (NO AI HERE)
  */
 router.get("/", async (req, res) => {
   if (!req.session.userId) {
@@ -35,7 +38,8 @@ router.get("/", async (req, res) => {
     const result = await pg.query(sql, params);
 
     for (const report of result.rows) {
-      report.summary = await generateSummary(report);
+      // ✅ NEVER call AI here
+      report.summary = report.ai_summary || "Summary not generated yet.";
 
       const scopeResult = await pg.query(
         "SELECT * FROM scope_items WHERE report_id = $1",
@@ -63,19 +67,22 @@ router.get("/", async (req, res) => {
 });
 
 /**
- * DOWNLOAD REPORT PDF
+ * DOWNLOAD REPORT PDF (PRO+)
+ * AI allowed here
  */
-router.get("/:id/pdf", auth , planGate("pro") , async (req, res) => {
+router.get("/:id/pdf", auth, planGate("pro"), async (req, res) => {
   if (!req.session.userId) {
     return res.status(401).send("Not logged in");
   }
 
   try {
     const reportResult = await pg.query(
-      `SELECT r.*, c.monthly_fee, c.hourly_rate
-       FROM reports r
-       JOIN clients c ON r.client_id = c.id
-       WHERE r.id = $1`,
+      `
+      SELECT r.*, c.monthly_fee, c.hourly_rate
+      FROM reports r
+      JOIN clients c ON r.client_id = c.id
+      WHERE r.id = $1
+      `,
       [req.params.id]
     );
 
@@ -90,6 +97,7 @@ router.get("/:id/pdf", auth , planGate("pro") , async (req, res) => {
       [report.id]
     );
 
+    // ✅ AI allowed here
     report.summary = await generateSummary(report);
 
     let extraCost = 0;
@@ -112,7 +120,7 @@ router.get("/:id/pdf", auth , planGate("pro") , async (req, res) => {
 });
 
 /**
- * AI SUMMARY ONLY
+ * AI SUMMARY ONLY (Generate Analysis button)
  */
 router.post("/generate-summary", async (req, res) => {
   try {
@@ -120,15 +128,29 @@ router.post("/generate-summary", async (req, res) => {
 
     const fakeReport = {
       client_name: clientName,
-      performance_summary: metrics,
+      performance_summary: metrics
     };
 
     const summary = await generateSummary(fakeReport);
+
     res.json({ summary });
   } catch (err) {
-    res.status(500).json({ error: "AI generation failed" });
+    console.error("AI generation failed:", err.message);
+
+    // ⛑️ fallback so spinner NEVER hangs
+    res.json({
+      summary: `
+EXECUTIVE SNAPSHOT
+Campaign data processed.
+
+Note:
+AI insights are temporarily unavailable.
+Please try again in a moment.
+`
+    });
   }
 });
+
 
 /**
  * DOWNLOAD AI SUMMARY PDF
@@ -140,11 +162,12 @@ router.post("/download-pdf", async (req, res) => {
     const report = {
       client_name: clientName,
       summary,
-      generated_at: new Date().toDateString(),
+      generated_at: new Date().toDateString()
     };
 
     generateReportPDF(report, res);
   } catch (err) {
+    console.error(err);
     res.status(500).send("PDF generation failed");
   }
 });

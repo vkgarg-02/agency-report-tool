@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SmartAI • Pricing</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-main:#0b1220;
+      --glass-bg:rgba(255,255,255,0.08);
+      --glass-border:rgba(255,255,255,0.18);
+      --text-primary:#e5e7eb;
+      --text-secondary:#94a3b8;
+      --accent-gradient:linear-gradient(135deg,#6366f1,#22d3ee);
+    }
+
+    * { box-sizing:border-box; font-family:Inter,sans-serif }
+
+    body {
+      min-height:100vh;
+      background:
+        radial-gradient(1200px 600px at 10% -10%,#1e293b 0%,transparent 60%),
+        radial-gradient(1000px 500px at 90% 10%,#020617 0%,transparent 55%),
+        var(--bg-main);
+      color:var(--text-primary);
+      padding:60px 40px;
+    }
+
+    .header {
+      text-align:center;
+      margin-bottom:60px;
+    }
+
+    .title {
+      font-size:36px;
+      font-weight:700;
+      background:var(--accent-gradient);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .subtitle {
+      margin-top:10px;
+      color:var(--text-secondary);
+      font-size:16px;
+    }
+
+    .pricing-grid {
+      max-width:1100px;
+      margin:auto;
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:28px;
+    }
+
+    .plan {
+      background:var(--glass-bg);
+      border:1px solid var(--glass-border);
+      border-radius:22px;
+      padding:34px 28px;
+      position:relative;
+      box-shadow:0 30px 80px rgba(0,0,0,.45);
+    }
+
+    .plan.popular {
+      border:2px solid #6366f1;
+      transform:scale(1.04);
+    }
+
+    .badge {
+      position:absolute;
+      top:-14px;
+      left:50%;
+      transform:translateX(-50%);
+      background:var(--accent-gradient);
+      padding:6px 14px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:600;
+      color:white;
+    }
+
+    .plan h3 {
+      text-align:center;
+      font-size:22px;
+      margin-bottom:10px;
+    }
+
+    .price {
+      text-align:center;
+      font-size:36px;
+      font-weight:700;
+      margin-bottom:4px;
+    }
+
+    .per {
+      text-align:center;
+      font-size:14px;
+      color:var(--text-secondary);
+      margin-bottom:28px;
+    }
+
+    ul {
+      list-style:none;
+      padding:0;
+      margin-bottom:32px;
+    }
+
+    li {
+      margin-bottom:12px;
+      font-size:14px;
+    }
+
+    li.ok::before {
+      content:"✔ ";
+      color:#22d3ee;
+      font-weight:600;
+    }
+
+    li.no::before {
+      content:"✖ ";
+      color:#f87171;
+      font-weight:600;
+    }
+
+    button {
+      width:100%;
+      padding:14px;
+      border-radius:14px;
+      border:none;
+      font-weight:600;
+      cursor:pointer;
+      background:var(--accent-gradient);
+      color:white;
+      font-size:15px;
+    }
+
+    button.secondary {
+      background:transparent;
+      border:1px solid var(--glass-border);
+      color:var(--text-primary);
+    }
+
+    .footer {
+      text-align:center;
+      margin-top:60px;
+      font-size:14px;
+      color:var(--text-secondary);
+    }
+
+    a { color:#93c5fd; text-decoration:none }
+  </style>
+</head>
+
+<body>
+
+<div class="header">
+  <div class="title">Simple, Transparent Pricing</div>
+  <div class="subtitle">
+    Upgrade only when you need more power.
+  </div>
+</div>
+
+<div class="pricing-grid">
+
+  <!-- Starter -->
+  <div class="plan">
+    <h3>Starter</h3>
+    <div class="price">$9</div>
+    <div class="per">per month</div>
+
+    <ul>
+      <li class="ok">AI Summary Reports</li>
+      <li class="ok">Basic Visual Charts</li>
+      <li class="no">PDF Export</li>
+      <li class="no">Advanced Insights</li>
+    </ul>
+
+    <button class="secondary" onclick="goBack()">Get Started</button>
+  </div>
+
+  <!-- Pro -->
+  <div class="plan popular">
+    <div class="badge">Most Popular</div>
+    <h3>Pro</h3>
+    <div class="price">$39</div>
+    <div class="per">per month</div>
+
+    <ul>
+      <li class="ok">Advanced AI Analysis</li>
+      <li class="ok">Unlimited PDF Reports</li>
+      <li class="ok">Priority Processing</li>
+      <li class="no">Scope Creep Analysis</li>
+    </ul>
+
+    <button onclick="upgrade('pro')">Start Free Trial</button>
+  </div>
+
+  <!-- Agency -->
+  <div class="plan">
+    <h3>Agency</h3>
+    <div class="price">$99</div>
+    <div class="per">per month</div>
+
+    <ul>
+      <li class="ok">Multi-Client Reports</li>
+      <li class="ok">White-Label PDFs</li>
+      <li class="ok">Flagship Scope Creep Analysis</li>
+      <li class="ok">Dedicated Support</li>
+    </ul>
+
+    <button class="secondary" onclick="upgrade('agency')">Contact Sales</button>
+  </div>
+
+</div>
+
+<div class="footer">
+  Questions? <a href="/dashboard.html">Back to Dashboard</a>
+</div>
+
+<script>
+function goBack() {
+  window.location.href = "/dashboard.html";
+}
+
+// Placeholder upgrade logic
+function upgrade(plan) {
+  alert(
+    plan === "pro"
+      ? "Pro upgrade coming soon.\nPayment integration not enabled yet."
+      : "Agency plans require manual onboarding.\nContact sales coming soon."
+  );
+}
+</script>
+
+</body>
+</html>

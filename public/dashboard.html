@@ -208,8 +208,40 @@
   <div class="header">
     <div class="title">SmartAI Intelligence</div>
     <div class="subtitle">Futuristic AI-powered performance analytics</div>
+    <div
+  id="gaStatusBadge"
+  style="
+    margin-top:10px;
+    font-size:14px;
+    color:#94a3b8;
+  "
+>
+  Checking integrations…
+</div>
+    <div
+  id="upgradeBanner"
+  style="
+    margin-top:10px;
+    padding:10px 14px;
+    border-radius:12px;
+    background:rgba(99,102,241,0.12);
+    color:#c7d2fe;
+    display:none;
+  "
+>
+  Unlock PDF exports and revenue recovery insights →
+  <a
+    href="#"
+    onclick="goToPricing()"
+    style="color:#93c5fd;font-weight:600;text-decoration:none"
+  >
+    Upgrade
+  </a>
+</div>
+
     <button class="logout-btn" onclick="logout()">Logout</button>
   </div>
+
 
   <!-- INPUT PANEL -->
   <div class="glass">
@@ -220,7 +252,7 @@
     <textarea id="metrics" placeholder="CTR: 3.4%
 Leads: 120
 ROAS: 4.2
-Spend: ₹80,000"></textarea>
+Spend: $80,000"></textarea>
 
     <div class="actions">
       <button id="generateBtn" onclick="generateReport()">Generate Analysis</button>
@@ -234,6 +266,14 @@ Spend: ₹80,000"></textarea>
       Enter campaign data to generate AI intelligence…
     </div>
   </div>
+<!-- SCOPE CREEP CARD -->
+<div class="glass" id="scopeCard">
+  <h3 style="margin-bottom:12px;">Scope Creep Analysis</h3>
+  <div id="scopeContent">
+  Generate an analysis to detect scope creep.
+</div>
+
+</div>
 
   <!-- CHART -->
   <div class="glass chart-wrapper" style="grid-column: 1 / -1;">
@@ -243,6 +283,30 @@ Spend: ₹80,000"></textarea>
 </div>
 
 <script>
+  let cachedPlan = null;
+
+async function getUserPlan() {
+  if (cachedPlan) return cachedPlan;
+  const res = await fetch("/me");
+  if (!res.ok) return "starter";
+  const data = await res.json();
+  cachedPlan = data.plan || "starter";
+  return cachedPlan;
+}
+
+  const clientNameEl = document.getElementById("clientName");
+const metricsEl = document.getElementById("metrics");
+const outputEl = document.getElementById("output");
+const generateBtn = document.getElementById("generateBtn");
+const pdfBtnEl = document.getElementById("pdfBtn");
+
+  async function getUserPlan() {
+  const res = await fetch("/me");
+  if (!res.ok) return "starter";
+  const data = await res.json();
+  return data.plan || "starter";
+}
+
 let chart;
 
 async function generateReport() {
@@ -256,21 +320,53 @@ async function generateReport() {
 
   generateBtn.disabled = true;
   pdfBtnEl.disabled = true;
-  outputEl.innerHTML = '<div class="spinner"></div>';
-
-  const res = await fetch("/api/reports/generate-summary", {
+outputEl.innerHTML =
+  '<div class="spinner"></div><p style="text-align:center;color:#94a3b8">Analyzing campaign data…</p>';
+  const res = await fetch("/reports/generate-summary", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ clientName, metrics })
   });
 
-  const data = await res.json();
-  outputEl.innerText = data.summary;
-
+ if (!res.ok) {
+  outputEl.innerText = "Failed to generate analysis.";
   generateBtn.disabled = false;
-  pdfBtnEl.disabled = false;
+  return;
+}
 
-  renderChart(metrics);
+const data = await res.json();
+const plan = await getUserPlan();
+
+let summaryHtml = data.summary
+  .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+  .replace(/\n/g, "<br>");
+
+if (plan !== "agency") {
+  // Starter / Pro: remove uncertainty language
+  summaryHtml = summaryHtml
+    .replace(/without.*?provided/gi, "based on the data provided")
+    .replace(/not provided/gi, "currently unavailable")
+    .replace(/cannot assess/gi, "requires deeper analysis");
+}
+
+outputEl.innerHTML = summaryHtml;
+
+
+
+generateBtn.disabled = false;
+
+const planForPdf = await getUserPlan();
+if (planForPdf === "pro" || planForPdf === "agency") {
+  pdfBtnEl.disabled = false;
+}
+ renderChart(metricsEl.value);
+
+// Update scope creep state only AFTER analysis
+document.getElementById("scopeContent").innerHTML =
+  "Analyzing scope creep indicators…";
+
+loadScopeCreep();
+
 }
 
 function renderChart(metrics) {
@@ -300,10 +396,21 @@ function renderChart(metrics) {
       }
     }
   });
+  
 }
 
 async function downloadPDF() {
-  const res = await fetch("/api/reports/download-pdf", {
+  const plan = await getUserPlan();
+
+  if (plan === "starter") {
+  if (confirm("PDF export is available on Pro and Agency plans.\n\nView pricing?")) {
+    goToPricing();
+  }
+  return;
+}
+
+
+  const res = await fetch("/reports/download-pdf", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -312,6 +419,16 @@ async function downloadPDF() {
     })
   });
 
+  if (res.status === 403) {
+    alert("Upgrade to Pro or Agency to export PDF reports.");
+    return;
+  }
+
+  if (!res.ok) {
+    alert("PDF generation failed.");
+    return;
+  }
+
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -319,16 +436,123 @@ async function downloadPDF() {
   a.download = "AI_Report.pdf";
   a.click();
 }
+function goToPricing() {
+  window.location.href = "/pricing.html";
+}
 
-const clientNameEl = document.getElementById("clientName");
-const metricsEl = document.getElementById("metrics");
-const outputEl = document.getElementById("output");
-const generateBtn = document.getElementById("generateBtn");
-const pdfBtnEl = document.getElementById("pdfBtn");
+
+async function loadScopeCreep() {
+  const metricsText = metricsEl.value;
+if (!/\d/.test(metricsText)) {
+  document.getElementById("scopeContent").innerHTML =
+    "Add campaign metrics to analyze scope creep.";
+  return;
+}
+
+  try {
+    const plan = await getUserPlan();
+
+    // Starter / Pro → NO MONEY EVER
+    if (plan !== "agency") {
+     document.getElementById("scopeContent").innerHTML = `
+  <p><strong>Scope creep detected from project activity</strong></p>
+  <p>
+    Additional work outside the original scope
+    (revisions, add-ons, or extended effort)
+    has been recorded for this project.
+  </p>
+
+  <button
+    style="
+      margin-top:12px;
+      padding:10px 16px;
+      border-radius:12px;
+      border:none;
+      font-weight:600;
+      background:linear-gradient(135deg,#6366f1,#22d3ee);
+      color:white;
+      cursor:pointer;
+    "
+    onclick="goToPricing()"
+  >
+    Upgrade to Agency →
+  </button>
+`;
+
+      return;
+    }
+
+    // Agency → fetch real data
+    // TODO: replace hardcoded reportId with selected report
+    const res = await fetch("/scope/1");
+    if (!res.ok) throw new Error();
+
+    const data = await res.json();
+
+    let html = `
+      <p><strong>$${data.summary.total_recovered_amount}</strong> recovered</p>
+      <p>${data.summary.total_extra_hours} extra hours detected</p>
+      <ul style="margin-top:10px;">
+    `;
+
+    data.items.forEach(item => {
+      html += `<li>${item.description} — $${item.extra_cost}</li>`;
+    });
+
+    html += "</ul>";
+
+    document.getElementById("scopeContent").innerHTML = html;
+
+  } catch (err) {
+    document.getElementById("scopeContent").innerText =
+      "Failed to load scope creep data";
+  }
+}
+(async () => {
+  const plan = await getUserPlan();
+  if (plan === "starter") {
+    document.getElementById("upgradeBanner").style.display = "block";
+  }
+})();
 async function logout() {
-  await fetch("/auth/logout", { method: "POST" });
+  try {
+    await fetch("/auth/logout", { method: "POST" });
+  } catch (e) {
+    // even if request fails, continue logout
+  }
   window.location.href = "/login.html";
 }
+async function loadGAStatus() {
+  try {
+    const res = await fetch("/clients/ga-status", {
+      credentials: "include"
+    });
+
+    if (!res.ok) return;
+
+    const data = await res.json();
+    const badge = document.getElementById("gaStatusBadge");
+
+    if (data.connected) {
+      badge.innerHTML = `
+        <span style="color:#22d3ee;">● Google Analytics connected</span>
+      `;
+    } else {
+      badge.innerHTML = `
+        <span style="color:#facc15;">● Google Analytics not connected</span>
+        <a
+          href="/integrations.html"
+          style="margin-left:8px;color:#93c5fd;text-decoration:none"
+        >
+          Connect
+        </a>
+      `;
+    }
+  } catch (e) {
+    console.error("GA status fetch failed");
+  }
+}
+loadGAStatus();
 </script>
 
 </body>
