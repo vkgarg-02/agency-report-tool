@@ -8,19 +8,18 @@ app.use(express.static("public"));
 app.use(express.json());
 
 app.use(
- session({
+  session({
     name: "smartai.sid",
-    secret: "supersecret",
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: true,       // REQUIRED on Render
-      sameSite: "none"    // REQUIRED for cross-site HTTPS
+      secure: process.env.NODE_ENV === "production", // ONLY secure in prod
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax"
     }
   })
 );
-
 const clientRoutes = require("./routes/clients");
 const reportRoutes = require("./routes/reports");
 
