@@ -3,15 +3,21 @@ require("dotenv").config();
 const express = require("express");
 const session = require("express-session");
 const app = express();
-
+app.set("trust proxy", 1);
 app.use(express.static("public"));
 app.use(express.json());
 
 app.use(
-  session({
+ session({
+    name: "smartai.sid",
     secret: "supersecret",
     resave: false,
-    saveUninitialized: false
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      secure: true,       // REQUIRED on Render
+      sameSite: "none"    // REQUIRED for cross-site HTTPS
+    }
   })
 );
 
